@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手机号能量分析工具</title>
+    <!-- 引入Element Plus -->
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/element-plus"></script>
+    <style>
+        :root {
+            --primary-color: #8A4FFF;
+            --secondary-color: #B8A1FF;
+            --accent-color: #FF7EB3;
+            --background-color: #F8F7FF;
+            --card-color: #FFFFFF;
+            --text-color: #3A3A5D;
+            --light-text: #6B6B8A;
+            --border-radius: 20px;
+            --shadow: 0 10px 30px rgba(138, 79, 255, 0.1);
+            --border-color: #E8E6FF;
+            --gradient: linear-gradient(135deg, #8A4FFF, #B8A1FF);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            background-image: radial-gradient(circle at 10% 20%, rgba(138, 79, 255, 0.03) 0%, transparent 20%),
+            radial-gradient(circle at 90% 80%, rgba(255, 126, 179, 0.03) 0%, transparent 20%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .app-title {
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--primary-color);
+            font-weight: 800;
+            font-size: 2.8rem;
+            letter-spacing: -0.5px;
+        }
+
+        .card {
+            background: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(138, 79, 255, 0.15);
+        }
+
+        .section-title {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .input-item {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .analysis-btn {
+            display: flex;
+            justify-content: center;
+            margin: 25px 0;
+        }
+
+        .score-display {
+            text-align: center;
+            margin: 25px 0;
+            padding: 30px;
+            background: var(--gradient);
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-display::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            transform: rotate(30deg);
+        }
+
+        .score-value {
+            font-size: 4rem;
+            font-weight: 800;
+            margin: 15px 0;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-info {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin: 5px 0;
+        }
+
+        .result-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .number-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .number-badge {
+            background: var(--secondary-color);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 5px rgba(138, 79, 255, 0.2);
+        }
+
+        .energy-type {
+            margin-top: 25px;
+        }
+
+        .energy-item {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(138, 79, 255, 0.03);
+            border-radius: 16px;
+            border-left: 5px solid var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        .energy-item:hover {
+            background: rgba(138, 79, 255, 0.07);
+            transform: translateX(5px);
+        }
+
+        .energy-name {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.2rem;
+        }
+
+        .energy-numbers {
+            font-size: 0.95rem;
+            color: var(--light-text);
+            margin-bottom: 10px;
+        }
+
+        .energy-details {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+
+        .process-step {
+            margin-bottom: 18px;
+            padding-left: 25px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.05rem;
+        }
+
+        .process-step:before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 10px;
+            width: 10px;
+            height: 10px;
+            background: var(--primary-color);
+            border-radius: 50%;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 12px;
+        }
+
+        .summary-item {
+            padding: 20px;
+            background: rgba(138, 79, 255, 0.03);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 1px solid var(--border-color);
+        }
+
+        .summary-item:hover {
+            background: rgba(138, 79, 255, 0.07);
+            transform: translateY(-5px);
+        }
+
+        .summary-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+        }
+
+        .summary-content {
+            font-size: 0.95rem;
+            color: var(--light-text);
+        }
+
+        /* 四吉星四凶星新布局 */
+        .energy-detail-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .energy-detail-section {
+            padding: 25px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lucky-section {
+            background: rgba(76, 175, 80, 0.05);
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+
+        .unlucky-section {
+            background: rgba(255, 152, 0, 0.05);
+            border: 1px solid rgba(255, 152, 0, 0.2);
+        }
+
+        .energy-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .energy-detail-item {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 14px;
+            margin-bottom: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 220px; /* 确保高度一致 */
+        }
+
+        .energy-detail-title {
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.15rem;
+        }
+
+        .energy-detail-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--light-text);
+            flex: 1;
+        }
+
+        .good-bad {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .good, .bad {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .good {
+            background: rgba(76, 175, 80, 0.08);
+            border-left: 4px solid #4CAF50;
+        }
+
+        .bad {
+            background: rgba(255, 152, 0, 0.08);
+            border-left: 4px solid #FF9800;
+        }
+
+        .logic-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(138, 79, 255, 0.03);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tooltip-content {
+            display: none;
+            position: absolute;
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            max-width: 350px;
+            font-size: 0.9rem;
+            color: var(--text-color);
+            top: 100%;
+            left: 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .summary-item:hover .tooltip-content {
+            display: block;
+        }
+
+        .energy-analysis {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(138, 79, 255, 0.03);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* 重新设计详细建议UI */
+        .advice-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .advice-card {
+            padding: 25px;
+            border-radius: 18px;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border-top: 5px solid var(--primary-color);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 220px; /* 确保高度一致 */
+        }
+
+        .advice-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .advice-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .advice-title {
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .advice-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--light-text);
+            flex: 1;
+        }
+
+        .emoji {
+            font-size: 1.4rem;
+        }
+
+        @media (max-width: 1024px) {
+            .energy-detail-container {
+                grid-template-columns: 1fr;
+            }
+
+            .advice-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .result-container {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .good-bad {
+                flex-direction: column;
+            }
+
+            .score-value {
+                font-size: 3rem;
+            }
+
+            .app-title {
+                font-size: 2.2rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="container">
+        <h1 class="app-title">手机号能量分析 ✨</h1>
+
+
+        <!-- 头部：输入区域 -->
+        <div class="card">
+            <h2 class="section-title">📝 输入信息</h2>
+            <div class="input-group">
+                <div class="input-item">
+                    <el-input
+                            v-model="phoneNumber"
+                            placeholder="请输入手机号（数字）"
+                            clearable
+                            maxlength="20"
+                            @keyup.enter="analyzePhoneNumber"
+                    ></el-input>
+                </div>
+                <div class="input-item">
+                    <el-radio-group v-model="gender">
+                        <el-radio label="male">男性</el-radio>
+                        <el-radio label="female">女性</el-radio>
+                    </el-radio-group>
+                </div>
+            </div>
+            <div class="analysis-btn">
+                <el-button type="primary" @click="analyzePhoneNumber" :loading="analyzing">
+                    <span class="emoji">{{ analyzing ? '⏳' : '🚀' }}</span> {{ analyzing ? '分析中...' : '开始分析' }}
+                </el-button>
+
+            </div>
+
+            <!-- 综合打分 -->
+            <div v-if="showResults" class="score-display">
+                <div>综合能量评分</div>
+                <div class="score-value">{{ totalScore }}分</div>
+                <div class="score-info">满分{{ 10 * (luckyCount + unluckyCount) }}分 | 吉数组: {{ luckyCount }} | 凶数组:
+                    {{ unluckyCount }}
+                </div>
+                <div class="score-info" v-if="totalScore >= 8*(luckyCount+unluckyCount)">🎉 能量非常平衡，继续保持！</div>
+                <div class="score-info" v-else-if="totalScore >= 6*(luckyCount+unluckyCount)">👍
+                    能量较为平衡，有提升空间
+                </div>
+                <div class="score-info" v-else>💡 能量有待优化，参考下方建议</div>
+            </div>
+
+            <div style="display: flex;justify-content: center">
+
+                <h5>💡特此声明：此工具出自公众号显明易说<a target="_blank" href="https://mp.weixin.qq.com/s/CpVsUS8WLgbS_UhDFrQX5A">《数字能量的思维导图》</a>整理而成，版权归作者所有！谢谢显明老师🙏</h5>
+            </div>
+
+        </div>
+
+        <!-- 中间：分析结果 -->
+        <div v-if="showResults" class="card">
+            <h2 class="section-title">📊 分析结果</h2>
+
+            <!-- 拆解过程和能量分布 -->
+            <div>
+                <h3>手机号拆解过程</h3>
+                <div class="process-step">📱 原始手机号: {{ phoneNumber }}</div>
+                <div class="process-step">🔍 过滤0后: {{ filteredPhoneNumber }}</div>
+                <div class="process-step">🔢 两两分组: {{ groupedNumbers.join(' ') }}</div>
+                <div class="process-step">⚧️ 性别转换(5变{{ gender === 'male' ? '2' : '8' }}):
+                    {{ convertedNumbers.join(' ') }}
+                </div>
+
+                <!-- 能量分布 -->
+                <div class="energy-type">
+                    <h3>能量分布</h3>
+                    <div class="result-container">
+                        <div v-for="(numbers, type) in energyResults" :key="type" class="energy-item">
+                            <div class="energy-name">
+                                <span class="emoji">{{ energyEmojis[type] }}</span> {{ type }}
+                                ({{ energyCategories[type] }})
+                            </div>
+                            <div class="number-group">
+                                <span v-for="num in numbers" :key="num" class="number-badge">{{ num }}</span>
+                            </div>
+                            <div class="energy-numbers">对应数字: {{ energyTypes[type] }}</div>
+                            <div class="energy-details">
+                                <div>应期: {{ energyDetails[type].period }}</div>
+                                <div>吉凶数: {{ energyDetails[type].luckLevel }}</div>
+                            </div>
+                            <div class="good-bad">
+                                <div class="good">
+                                    <strong>积极方面:</strong> {{ energyDetails[type].positive }}
+                                </div>
+                                <div class="bad">
+                                    <strong>消极方面:</strong> {{ energyDetails[type].negative }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 能量分析 -->
+            <div class="energy-analysis">
+                <h3>能量分析</h3>
+                <div class="process-step">
+                    💡 <strong>优势分析:</strong> {{ getAdvice().strengths }}
+                </div>
+                <div class="process-step">
+                    ⚠️ <strong>注意事项:</strong> {{ getAdvice().weaknesses }}
+                </div>
+                <div class="process-step">
+                    🌟 <strong>综合建议:</strong> {{ getAdvice().recommendation }}
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部：能量总结 -->
+        <div class="card">
+            <h2 class="section-title">💫 能量总结</h2>
+
+            <!-- 四吉星四凶星详细说明 - 新布局 -->
+            <div class="energy-detail-container">
+                <div class="energy-detail-section lucky-section">
+                    <h3>✨ 四吉星</h3>
+                    <div class="energy-detail-grid">
+                        <div v-for="type in luckyStars" :key="type" class="energy-detail-item">
+                            <div class="energy-detail-title">
+                                <span class="emoji">{{ energyEmojis[type] }}</span> {{ type }}
+                            </div>
+                            <div class="energy-detail-content">
+                                <div><strong>对应数字:</strong> {{ energyTypes[type] }}</div>
+                                <div><strong>应期:</strong> {{ energyDetails[type].period }}</div>
+                                <div><strong>详细说明:</strong> {{ energyFullDescriptions[type] }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="energy-detail-section unlucky-section">
+                    <h3>⚠️ 四凶星</h3>
+                    <div class="energy-detail-grid">
+                        <div v-for="type in unluckyStars" :key="type" class="energy-detail-item">
+                            <div class="energy-detail-title">
+                                <span class="emoji">{{ energyEmojis[type] }}</span> {{ type }}
+                            </div>
+                            <div class="energy-detail-content">
+                                <div><strong>对应数字:</strong> {{ energyTypes[type] }}</div>
+                                <div><strong>应期:</strong> {{ energyDetails[type].period }}</div>
+                                <div><strong>详细说明:</strong> {{ energyFullDescriptions[type] }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分析原理与说明 -->
+            <div class="logic-section">
+                <h3>🧠 分析原理与说明</h3>
+                <div class="summary-grid">
+                    <div class="summary-item" @mouseenter="showTooltip = 'order'">
+                        <div class="summary-title">🔀 排列顺序</div>
+                        <div class="summary-content">
+                            除了看组合的吉凶数量，也要看排列的顺序
+                            <div class="tooltip-content" v-if="showTooltip === 'order'">
+                                数字排列顺序影响能量流动。凶后接吉可化解部分负面影响，连续凶星需特别注意。根据吉凶数量多少和排列顺序计算得分。数量越多的组合信息越强。如果凶的信息后边跟着吉的组合，往往也是正面的影响。
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="summary-item" @mouseenter="showTooltip = 'tool'">
+                        <div class="summary-title">🛠️ 工具视角</div>
+                        <div class="summary-content">
+                            周易是门工具，与任何宗教没有关系
+                            <div class="tooltip-content" v-if="showTooltip === 'tool'">
+                                工具没有好与坏，关键是用在什么地方。工具就是工具，是外在的辅助。只有先提升内在，然后结合运用工具才可以。
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="summary-item" @mouseenter="showTooltip = 'philosophy'">
+                        <div class="summary-title">⚖️ 内外兼修</div>
+                        <div class="summary-content">
+                            切莫偏信于此，一定要内外兼修
+                            <div class="tooltip-content" v-if="showTooltip === 'philosophy'">
+                                人之所以成为"万物之灵"就是因为人类会运用工具。外在的一切都不是本质，外在的都是属于辅助而已。
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="summary-item" @mouseenter="showTooltip = 'own'">
+                        <div class="summary-title">💡 个人见解</div>
+                        <div class="summary-content">
+                            小满则盈，大满则溢
+                            <div class="tooltip-content" v-if="showTooltip === 'own'">
+                                不用太过分看重是否有凶星，就像没有十全十美的人生一样。吉星凶星也都有各自优缺点，扬长避短，知行合一。
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                </div>
+            </div>
+
+            <!-- 详细建议 - 新设计 -->
+            <div style="margin-top: 12px;">
+                <h3>💭 详细建议</h3>
+                <div class="advice-container">
+                    <div class="advice-card">
+                        <div class="advice-icon">🔍</div>
+                        <div class="advice-title">能量组合分析</div>
+                        <div class="advice-content">{{ getDetailedAdvice().analysis }}</div>
+                    </div>
+
+                    <div class="advice-card">
+                        <div class="advice-icon">🚀</div>
+                        <div class="advice-title">优势发挥</div>
+                        <div class="advice-content">{{ getDetailedAdvice().strengths }}</div>
+                    </div>
+
+                    <div class="advice-card">
+                        <div class="advice-icon">🛡️</div>
+                        <div class="advice-title">注意事项</div>
+                        <div class="advice-content">{{ getDetailedAdvice().weaknesses }}</div>
+                    </div>
+
+                    <div class="advice-card">
+                        <div class="advice-icon">📈</div>
+                        <div class="advice-title">提升建议</div>
+                        <div class="advice-content">{{ getDetailedAdvice().recommendation }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const {createApp, ref, reactive} = Vue;
+    const {ElMessage} = ElementPlus;
+
+    createApp({
+        setup() {
+            const phoneNumber = ref('');
+            const gender = ref('male');
+            const analyzing = ref(false);
+            const showResults = ref(false);
+            const showTooltip = ref('');
+            const filteredPhoneNumber = ref('');
+            const groupedNumbers = ref([]);
+            const convertedNumbers = ref([]);
+            const totalScore = ref(0);
+            const maxScore = ref(100);
+            const luckyCount = ref(0);
+            const unluckyCount = ref(0);
+
+
+            // 四吉星和四凶星分类
+            const luckyStars = ['天乙土', '延年金', '生气木', '辅弼木'];
+            const unluckyStars = ['六煞水', '祸害土', '五鬼火', '绝命金'];
+
+            // 能量类型分类
+            const energyCategories = {
+                '天乙土': '吉星',
+                '延年金': '吉星',
+                '生气木': '吉星',
+                '辅弼木': '吉星',
+                '六煞水': '凶星',
+                '祸害土': '凶星',
+                '五鬼火': '凶星',
+                '绝命金': '凶星'
+            };
+
+            // 能量类型表情（使用柔和的emoji）
+            const energyEmojis = {
+                '天乙土': '💎',
+                '延年金': '💼',
+                '生气木': '🌿',
+                '辅弼木': '🛡️',
+                '六煞水': '💧',
+                '祸害土': '⚠️',
+                '五鬼火': '🔥',
+                '绝命金': '⚡'
+            };
+
+            // 能量类型定义
+            const energyTypes = reactive({
+                '天乙土': '13/31, 27/72, 49/94, 68/86',
+                '延年金': '19/91, 26/62, 34/43, 78/87',
+                '生气木': '14/41, 28/82, 39/93, 67/76',
+                '辅弼木': '11, 22, 33, 44, 55, 66, 77, 88, 99',
+                '六煞水': '16/61, 29/92, 38/83, 47/74',
+                '祸害土': '17/71, 23/32, 46/64, 89/98',
+                '五鬼火': '18/81, 24/42, 36/63, 79/97',
+                '绝命金': '12/21, 37/73, 48/84, 69/96'
+            });
+
+            // 能量类型详细说明（更新应期）
+            const energyDetails = reactive({
+                '天乙土': {
+                    period: '牛年、蛇年、鸡年最明显；\n3月、7月、11月',
+                    luckLevel: '二级吉数',
+                    positive: '贵人相助，事业顺利，健康长寿，财运亨通',
+                    negative: '过于依赖他人，缺乏独立性'
+                },
+                '延年金': {
+                    period: '猴年、鼠年、龙年最明显；\n4月、8月、12月',
+                    luckLevel: '一级吉数',
+                    positive: '领导才能，事业成功，财运亨通，决策果断',
+                    negative: '过于强势，容易得罪人，工作压力大'
+                },
+                '生气木': {
+                    period: '兔年、羊年、猪年最明显；\n2月、6月、10月',
+                    luckLevel: '三级吉数',
+                    positive: '人际关系好，机会多，乐观积极，财运不错',
+                    negative: '容易满足，缺乏进取心，花钱大手大脚'
+                },
+                '辅弼木': {
+                    period: '虎年、马年、狗年最明显；\n1月、5月、9月',
+                    luckLevel: '四级吉数',
+                    positive: '稳定持续，等待时机，保守谨慎，积蓄能量',
+                    negative: '进展缓慢，容易错失良机，缺乏变通'
+                },
+                '六煞水': {
+                    period: '蛇年、鸡年、牛年最明显；\n3月、7月、11月',
+                    luckLevel: '四级凶数',
+                    positive: '情感丰富，桃花运，心思细腻，艺术天赋',
+                    negative: '情绪波动，感情纠纷，健康问题，破财'
+                },
+                '祸害土': {
+                    period: '虎年、马年、狗年最明显；\n1月、5月、9月',
+                    luckLevel: '二级凶数',
+                    positive: '口才好，表达能力强，适合销售行业',
+                    negative: '招惹是非，健康受损，人际关系紧张'
+                },
+                '五鬼火': {
+                    period: '猴年、鼠年、龙年最明显；\n4月、8月、12月',
+                    luckLevel: '三级凶数',
+                    positive: '思维敏捷，创意多，反应快，适合策划',
+                    negative: '多变不稳定，易有意外，健康隐患'
+                },
+                '绝命金': {
+                    period: '兔年、羊年、猪年最明显；\n2月、6月、10月',
+                    luckLevel: '一级凶数',
+                    positive: '果断决绝，投资能力强，敢闯敢拼',
+                    negative: '风险大，易破财，官司纠纷，健康问题'
+                }
+            });
+
+            // 能量类型完整描述
+            const energyFullDescriptions = reactive({
+                '天乙土': '天乙土组合的人心地善良，单纯到只要见到有需要帮助的人都力所能及地给予帮助。往往这种善良的心容易被人利用，因为他们太盛性了。所以有这种组合的人虽然财运良好，但也需要有防范之心，毕竟害人之心不可有，防人之心不可无。与天乙组合的人打交道的时候，只要博取到同情心，就容易把事办成。',
+                '延年金': '延年金组合的人具有领导才能和事业心，做事果断，决策力强。他们在事业上容易取得成功，财运亨通。但有时可能过于强势，容易得罪人，需要注意人际关系和团队合作。延年金能量强的人适合从事管理岗位或自主创业。',
+                '生气木': '生气木组合的人人际关系良好，机会多，乐观积极。他们通常财运不错，能够得到他人的帮助和支持。但有时容易满足，缺乏进取心，花钱可能大手大脚。生气木能量强的人适合从事需要人际交往的工作，如销售、公关等。',
+                '辅弼木': '辅弼木组合的人稳定持续，善于等待时机，保守谨慎。他们能够积蓄能量，但进展可能较为缓慢，容易错失良机，缺乏变通。辅弼木能量强的人适合从事需要耐心和细致的工作，如研究、会计等。',
+                '六煞水': '六煞水组合的人情感丰富，桃花运强，心思细腻，具有艺术天赋。但他们情绪波动大，容易有感情纠纷，健康问题和破财风险。六煞水能量强的人需要注意情绪管理和财务规划，避免因感情用事而做出错误决策。',
+                '祸害土': '祸害土组合的人口才好，表达能力强，适合销售行业。但他们容易招惹是非，健康受损，人际关系紧张。祸害土能量强的人需要注意言行举止，避免因口舌之争引发矛盾，同时要关注身体健康。',
+                '五鬼火': '五鬼火组合的人思维敏捷，创意多，反应快，适合策划工作。但他们多变不稳定，易有意外，健康隐患。五鬼火能量强的人需要注意稳定性和计划性，避免因多变而错失机会，同时要关注健康问题。',
+                '绝命金': '绝命金组合的人果断决绝，投资能力强，敢闯敢拼。但他们风险大，易破财，官司纠纷，健康问题。绝命金能量强的人需要注意风险控制，避免因冲动而做出错误决策，同时要关注法律和健康问题。'
+            });
+
+            // 分析结果
+            const energyResults = reactive({});
+
+            // 获取建议
+            const getAdvice = () => {
+                if (totalScore.value >= 80) {
+                    return {
+                        strengths: "您的手机号中吉星能量占主导，贵人运和事业运较强，人际关系良好。",
+                        weaknesses: "需注意避免过于依赖他人，保持独立性。",
+                        recommendation: "继续保持积极心态，善用贵人资源，但也要培养自主能力。"
+                    };
+                } else if (totalScore.value >= 60) {
+                    return {
+                        strengths: "您的手机号能量较为平衡，有一定的事业基础和人际关系。",
+                        weaknesses: "能量分布不够集中，可能需要更多努力才能突破。",
+                        recommendation: "多关注积极能量组合，发挥其优势，同时注意化解消极影响。"
+                    };
+                } else {
+                    return {
+                        strengths: "您的手机号中有一些积极能量，可以在特定领域发挥作用。",
+                        weaknesses: "凶星能量较多，需要注意健康、人际关系和财务问题。",
+                        recommendation: "多关注积极方面，同时注意化解消极影响。记住，数字只是参考，真正的力量来自您的内心。"
+                    };
+                }
+            };
+
+            // 获取详细建议
+            const getDetailedAdvice = () => {
+                let analysis = "";
+                let strengths = "";
+                let weaknesses = "";
+                let recommendation = "";
+
+                // 分析天乙土组合
+                if (energyResults['天乙土'] && energyResults['天乙土'].length > 0) {
+                    analysis += "您的手机号中含有天乙土组合，这表明您心地善良，乐于助人，财运良好。天乙土能量强的人往往能够得到贵人相助，事业顺利，健康长寿。";
+                    strengths += "天乙土组合赋予您强大的贵人运和财运，您乐于助人的性格会吸引很多正能量。";
+                    weaknesses += "但您的善良容易被他人利用，需要保持一定的防范意识，避免因过于信任他人而受到伤害。";
+                    recommendation += "在与他人交往时，保持善良本心但也要学会辨别真伪，建立适当的边界感。利用您的贵人运发展事业，但同时要培养独立性。";
+                }
+
+                // 分析延年金组合
+                if (energyResults['延年金'] && energyResults['延年金'].length > 0) {
+                    analysis += "延年金组合表明您具有领导才能和事业心，做事果断，决策力强。";
+                    strengths += "延年金能量使您在事业上容易取得成功，财运亨通，具备领导潜力。";
+                    weaknesses += "但有时可能过于强势，容易得罪人，需要注意人际关系和团队合作。";
+                    recommendation += "发挥您的领导才能，但也要学会倾听他人意见，培养团队协作精神。在决策时考虑多方因素，避免因过于果断而忽略细节。";
+                }
+
+                // 分析生气木组合
+                if (energyResults['生气木'] && energyResults['生气木'].length > 0) {
+                    analysis += "生气木组合带来良好的人际关系和机会，使您乐观积极，财运不错。";
+                    strengths += "生气木能量赋予您优秀的人际交往能力，容易得到他人的帮助和支持。";
+                    weaknesses += "但有时容易满足，缺乏进取心，花钱可能大手大脚。";
+                    recommendation += "利用您的人际关系拓展事业机会，同时要设定明确的目标，保持进取心。在财务管理上要更加谨慎，避免不必要的开支。";
+                }
+
+                // 分析凶星组合
+                const unluckyTypes = ['六煞水', '祸害土', '五鬼火', '绝命金'];
+                let unluckyCount = 0;
+                unluckyTypes.forEach(type => {
+                    if (energyResults[type] && energyResults[type].length > 0) {
+                        unluckyCount++;
+                    }
+                });
+
+                if (unluckyCount > 0) {
+                    analysis += `您的手机号中有${unluckyCount}种凶星能量，需要注意化解。凶星能量虽然带来挑战，但也蕴含着转变的机遇。`;
+                    weaknesses += "需特别注意健康、情绪管理和财务规划，避免因冲动决策带来不利影响。";
+                    recommendation += "通过培养积极心态和健康生活习惯来平衡凶星能量。遇到困难时保持冷静，寻求支持，将挑战转化为成长的机会。";
+                }
+
+                // 如果没有特别的分析，提供通用建议
+                if (analysis === "") {
+                    analysis = "您的手机号能量分布较为平均，没有特别突出的组合。这表明您在各个方面的表现相对均衡，没有明显的优势或劣势。";
+                    strengths = "各方面发展较为平衡，适应能力强，能够在不同环境中找到自己的位置。";
+                    weaknesses = "可能需要更多努力才能在特定领域取得突破，缺乏明显的专长优势。";
+                    recommendation = "保持现状的同时，可以尝试发掘自己的兴趣和潜力所在，培养专长。通过持续学习和实践，逐步提升各方面能力。";
+                }
+
+                // 根据分数补充建议
+                if (totalScore.value >= 80) {
+                    recommendation += "您的手机号能量非常平衡，继续保持当前的生活和工作方式即可。可以适当挑战自我，尝试新的领域，发挥潜能。";
+                } else if (totalScore.value >= 60) {
+                    recommendation += "您的手机号能量较为平衡，有提升空间。可以重点关注优势领域的发展，同时注意弥补薄弱环节。";
+                } else {
+                    recommendation += "您的手机号能量有待优化。建议多关注积极方面，培养健康的生活习惯和积极的心态。记住，数字能量只是辅助，真正的改变来自您的行动和决心。";
+                }
+
+                return {analysis, strengths, weaknesses, recommendation};
+            };
+
+            // 分析手机号
+            const analyzePhoneNumber = () => {
+                if (!phoneNumber.value) {
+                    ElMessage.error('请输入手机号');
+                    return;
+                }
+
+                // 验证是否为数字
+                if (!/^\d+$/.test(phoneNumber.value)) {
+                    ElMessage.error('手机号只能包含数字');
+                    return;
+                }
+
+                analyzing.value = true;
+
+                // 模拟分析过程
+                setTimeout(() => {
+                    // 1. 过滤0
+                    filteredPhoneNumber.value = phoneNumber.value.replace(/0/g, '');
+
+                    // 2. 两两分组
+                    groupedNumbers.value = [];
+                    for (let i = 0; i < filteredPhoneNumber.value.length - 1; i++) {
+                        groupedNumbers.value.push(filteredPhoneNumber.value.substring(i, i + 2));
+                    }
+
+                    // 3. 性别转换：5变2(男)或8(女)
+                    convertedNumbers.value = groupedNumbers.value.map(num => {
+                        if (gender.value === 'male') {
+                            return num.replace(/5/g, '2');
+                        } else {
+                            return num.replace(/5/g, '8');
+                        }
+                    });
+
+                    // 4. 分析能量类型
+                    // 先清空之前的结果
+                    Object.keys(energyResults).forEach(key => {
+                        delete energyResults[key];
+                    });
+
+                    // 对每个数字组进行分类
+                    const energySequence = [];
+
+                    convertedNumbers.value.forEach(num => {
+                        // 检查是否是辅弼木（重复数字）
+                        if (num[0] === num[1]) {
+                            if (!energyResults['辅弼木']) energyResults['辅弼木'] = [];
+                            if (!energyResults['辅弼木'].includes(num)) {
+                                energyResults['辅弼木'].push(num);
+                            }
+                            energySequence.push({num, type: '辅弼木', category: '吉星'});
+                            return;
+                        }
+
+                        // 检查其他能量类型
+                        let found = false;
+                        for (const [type, patterns] of Object.entries(energyTypes)) {
+                            if (type === '辅弼木') continue; // 辅弼木已经处理过
+
+                            const patternList = patterns.split(', ');
+                            for (const pattern of patternList) {
+                                const cleanPattern = pattern.replace(/\//g, '');
+                                if (cleanPattern.includes(num) ||
+                                    cleanPattern.includes(num.split('').reverse().join(''))) {
+                                    if (!energyResults[type]) energyResults[type] = [];
+                                    if (!energyResults[type].includes(num)) {
+                                        energyResults[type].push(num);
+                                    }
+                                    energySequence.push({num, type, category: energyCategories[type]});
+                                    found = true;
+                                    break;
+                                }
+                            }
+                            if (found) break;
+                        }
+
+                        // 如果没有匹配到任何类型
+                        if (!found) {
+                            if (!energyResults['未知']) energyResults['未知'] = [];
+                            energyResults['未知'].push(num);
+                            energySequence.push({num, type: '未知', category: '未知'});
+                        }
+                    });
+
+                    // 5. 计算分数（吉10分，凶4分，凶后跟吉+3分，补足10组每组5分）
+                    let score = 0;
+                    let lucky = 0;
+                    let unlucky = 0;
+
+
+                    // 计算实际分组的分数
+                    for (let i = 0; i < energySequence.length; i++) {
+                        const item = energySequence[i];
+
+                        if (item.category === '吉星') {
+                            score += 10;
+                            lucky++;
+                        } else if (item.category === '凶星') {
+                            score += 4; // 凶星得4分
+                            unlucky++;
+
+                            // 凶后接吉，加3分
+                            if (i < energySequence.length - 1 && energySequence[i + 1].category === '吉星') {
+                                score += 3;
+                            }
+                        }
+                    }
+
+
+                    totalScore.value = Math.max(0, score);
+                    luckyCount.value = lucky;
+                    unluckyCount.value = unlucky;
+
+
+                    analyzing.value = false;
+                    showResults.value = true;
+
+                    ElMessage.success('分析完成！');
+                }, 1000);
+            };
+
+            return {
+                phoneNumber,
+                gender,
+                analyzing,
+                showResults,
+                showTooltip,
+                filteredPhoneNumber,
+                groupedNumbers,
+                convertedNumbers,
+                totalScore,
+                maxScore,
+                luckyCount,
+                unluckyCount,
+
+                luckyStars,
+                unluckyStars,
+                energyCategories,
+                energyEmojis,
+                energyTypes,
+                energyDetails,
+                energyFullDescriptions,
+                energyResults,
+                analyzePhoneNumber,
+                getAdvice,
+                getDetailedAdvice
+            };
+        }
+    }).use(ElementPlus).mount('#app');
+</script>
+</body>
+</html>
